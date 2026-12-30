@@ -1,8 +1,10 @@
-"""The two looks. Both: light ground, dark device, one short headline in two lines, one accent colour.
+"""The looks. All: light ground, dark device, one short headline in two lines, one accent colour.
 
 dots   light grey with a dot grid; the second line of the headline is in the accent colour.
 paper  ruled notebook paper with a margin line; a "#" in the margin, the second line in ink, ending in a cursor.
+rings  warm cream with sound rings and a lamp glow behind the device; centred text, a scalloped sticker.
 """
+from urllib.parse import quote
 
 BASE = """
 @font-face{font-family:Display;font-weight:100 900;src:url(%(display)s)}
@@ -40,6 +42,20 @@ h1 .two{display:flex;align-items:center;font:900 calc(var(--h1) * 1.25)/.96 Disp
  box-shadow:0 22px 44px color-mix(in srgb,var(--accent) 34%%,transparent)}
 """
 
+# A soft nine-lobed disc, in a 200 x 196 box: the bullet and the sticker of the rings look.
+SCALLOP = (
+          "M100 0 L106 1 L111 5 L116 9 L120 14 L124 19 L129 21 L134 22 L139 21 L146 20 L153 20 L159 21 L164 23 L168 28 "
+          "L170 34 L170 41 L171 47 L171 53 L173 58 L176 62 L181 65 L186 69 L192 72 L196 77 L198 83 L198 89 L196 94 L192 "
+          "100 L188 105 L184 110 L183 115 L183 120 L184 125 L186 131 L188 138 L188 144 L187 150 L183 154 L177 157 L170 "
+          "159 L164 160 L158 162 L154 164 L151 168 L148 174 L146 180 L143 186 L139 191 L134 194 L128 195 L122 193 L116 "
+          "191 L110 187 L105 185 L100 184 L95 185 L90 187 L84 191 L78 193 L72 195 L66 194 L61 191 L57 186 L54 180 L52 "
+          "174 L49 168 L46 164 L42 162 L36 160 L30 159 L23 157 L17 154 L13 150 L12 144 L12 138 L14 131 L16 125 L17 120 "
+          "L17 115 L16 110 L12 105 L8 100 L4 94 L2 89 L2 83 L4 77 L8 72 L14 69 L19 65 L24 62 L27 58 L29 53 L29 47 L30 "
+          "41 L30 34 L32 28 L36 23 L41 21 L47 20 L54 20 L61 21 L66 22 L71 21 L76 19 L80 14 L84 9 L89 5 L94 1Z "
+)
+SCALLOP_MASK = "url(\"data:image/svg+xml," + quote(
+    f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 196"><path d="{SCALLOP}"/></svg>') + "\")"
+
 THEMES = {
     "dots": """
 body{--ink:#0A0A0A;--muted:#4A4A48;background:linear-gradient(180deg,#F1F1EF,#E9E9E7 45%,#DCDCD9)}
@@ -56,10 +72,26 @@ body{--ink:#0B0B0A;--muted:#55534E;--rule:calc(var(--s) * 60px);background:linea
 h1::before{content:"#";position:absolute;right:calc(100% + var(--h1) * .44);font:500 .72em/1.36 Mono;color:var(--accent)}
 h1 .two::after{content:"";width:.07em;height:.74em;margin-left:.1em;background:var(--accent);border-radius:.03em}
 """,
+    "rings": """
+body{--ink:#1F1B16;--muted:#5C5145;background:linear-gradient(180deg,#FFF9F1,#FAEFE0 48%,#F1DFC7)}
+.back{--at:50% 62%;background:
+ radial-gradient(circle at var(--at),rgba(255,184,104,.62),rgba(255,184,104,.2) 34%,transparent 58%),
+ repeating-radial-gradient(circle at var(--at),transparent 0 calc(var(--s) * 87px),color-mix(in srgb,var(--accent) 17%,transparent) calc(var(--s) * 88px) calc(var(--s) * 90px));
+ -webkit-mask:linear-gradient(transparent 6%,#000 46%)}
+.wide .back{--at:76% 52%;-webkit-mask:linear-gradient(90deg,transparent 12%,#000 62%)}
+body:not(.wide) .head{text-align:center}
+body:not(.wide) :is(.brand,.eyebrow){justify-content:center}
+body:not(.wide) h1 span{margin-inline:auto}
+h1{letter-spacing:-.028em;word-spacing:.05em}
+.eyebrow::before{content:"";width:1.05em;height:1.05em;background:var(--accent);-webkit-mask:SCALLOP center/contain no-repeat}
+h1 .two{color:var(--accent);font-size:calc(var(--h1) * .78);line-height:1.05;margin-top:.12em}
+.sub{text-wrap:balance;letter-spacing:.012em}
+.stamp{border-radius:0;-webkit-mask:SCALLOP center/contain no-repeat}
+""".replace("SCALLOP", SCALLOP_MASK),
 }
 
 # How far the paper look moves the text to the right, in headline sizes, so "#" and the margin line fit beside it.
-INDENT = {"dots": 0, "paper": .75}
+INDENT = {"dots": 0, "paper": .75, "rings": 0}
 
 # Shrinks a line that is too wide, then moves the device down if the text runs into it.
 FIT_JS = """<script>

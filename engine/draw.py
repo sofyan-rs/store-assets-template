@@ -141,8 +141,8 @@ class Sheet:
         t, c = self.t, self.c
         w, h = t["unit"], t["page_h"]
         scale = w / 1080 if not t["landscape"] else h / 1100
-        left = t["margin"] + INDENT[c.theme] * t["h1"] * (0 if t["landscape"] and t["max"] == 1 and c.theme == "dots" else 1)
-        text_w = t.get("text_w", w - left - t["margin"] * .75)
+        left = t["margin"] + INDENT[c.theme] * t["h1"] * (0 if t["landscape"] and t["max"] == 1 and c.theme != "paper" else 1)
+        text_w = t.get("text_w", w - left - t["margin"] * (1 if c.theme == "rings" else .75))
         brand = f'<div class="brand"><img src="{c.icon.as_uri()}">{c.brand}</div>' if s.get("brand") else ""
         head = t["head"] - (t["h1"] * .15 if brand and not t["landscape"] else 0)
         eyebrow = f'<div class="eyebrow">{s["eyebrow"]}</div>' if s.get("eyebrow") else ""
@@ -156,7 +156,7 @@ class Sheet:
                      f'font:900 {d * .17:.0f}px/1.05 Display">{c.stamp}</div>')
         css = BASE % ({k: v.as_uri() for k, v in c.fonts.items()} | {"accent": c.accent}) + THEMES[c.theme]
         root = f"--w:{w}px;--h:{h}px;--s:{scale:.3f};--h1:{t['h1']}px;--sub:{t['sub']}px;--left:{left:.0f}px"
-        return (f'<!doctype html><html><head><meta charset="utf-8"><style>{css}:root{{{root}}}</style></head><body><div class="back"></div>'
+        return (f'<!doctype html><html><head><meta charset="utf-8"><style>{css}:root{{{root}}}</style></head><body class="{"wide" if t["landscape"] else ""}"><div class="back"></div>'
                 f'<div class="head" style="left:{left:.0f}px;top:{head:.0f}px;width:{text_w:.0f}px">{brand}{eyebrow}'
                 f'<h1><span>{s["title"]}</span><span class="two">{s["accent"]}</span></h1>{sub}</div>'
                 f'<div class="stage" data-top="{t["top"] if may_move else 0}">{stage}{stamp}</div>{FIT_JS}</body></html>')

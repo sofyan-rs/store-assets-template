@@ -5,7 +5,7 @@ Paths are relative to the config file. `examples/` has two complete ones.
 | Field | What |
 |---|---|
 | `brand`, `icon` | Name and square icon, shown on slides with `"brand": true` |
-| `theme` | `dots` or `paper` |
+| `theme` | `dots`, `paper` or `rings` |
 | `accent` | The one signal colour |
 | `fonts` | Optional: `text`, `display`, `mono` as `.ttf` paths. Default: Geist, Doto, Geist Mono |
 | `stamp` | Text of the round sticker, for slides that place one |
