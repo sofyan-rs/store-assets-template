@@ -3,9 +3,11 @@
 Store screenshots from app captures, for Google Play and the App Store: one config file per app, one command, every
 size. It is also a Claude Code skill, so you can ask for "store screenshots" in any project.
 
-| `dots` | `paper` |
-|---|---|
-| ![Dots: light grey with a dot grid](docs/dots.png) | ![Paper: ruled notebook paper](docs/paper.png) |
+| `dots` | `paper` | `rings` |
+|---|---|---|
+| ![Dots: light grey with a dot grid](docs/dots.png) | ![Paper: ruled notebook paper](docs/paper.png) | ![Rings: warm cream with sound rings](docs/rings.png) |
+
+These are starting points, not a limit: see [your own look](#your-own-look).
 
 ## Install with Claude
 
@@ -53,6 +55,20 @@ In Claude Code: `/store-assets`, or "make store screenshots for this app". By ha
 On Windows, in PowerShell or cmd, write `.\store-assets.cmd` in place of `./store-assets`; in Git Bash it is the same as here.
 
 Try it: `./store-assets build -c examples/dots/store-assets.json`, then open `examples/dots/out/*/contact_sheet.png`.
+
+## Your own look
+
+In `store-assets.json`, without new code: the accent colour, fonts, icon, sticker, words, and the layout of each slide
+(straight, tilted, two devices, one device split in two, a lifted card). All fields: [config.md](references/config.md).
+
+For another background and text style, ask Claude:
+
+```text
+Use /store-assets. Make a new theme for this app: washi paper with small ink stars, vermilion accent, centred text.
+```
+
+By hand, add an entry to `THEMES` in `engine/style.py`: a piece of CSS for `body` (colours), `.back` (background), `h1 .two`
+(second line) and `.stamp` (sticker). Add its name to `INDENT` in the same file and to the `--theme` choices in `engine/cli.py`.
 
 ## Status bars only
 
