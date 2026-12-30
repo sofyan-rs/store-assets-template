@@ -7,9 +7,25 @@ size. It is also a Claude Code skill, so you can ask for "store screenshots" in 
 |---|---|
 | ![Dots: light grey with a dot grid](docs/dots.png) | ![Paper: ruled notebook paper](docs/paper.png) |
 
-## Install
+## Install with Claude
 
-Works on macOS, Windows and Linux. You need:
+Paste this into Claude Code, on macOS, Windows or Linux:
+
+```text
+Install the store-assets and status-bar skills from https://github.com/sofyan-rs/store-assets-template
+
+1. Check that git and Python 3.9 or newer are here, and Chrome, Edge, Brave or Chromium. If one is missing, tell me how to install it and wait; do not install it yourself.
+2. Clone the repository to ~/store-assets-template. If it is there already, run git pull in it instead.
+3. In that folder run: python3 install.py (on Windows: py install.py). If it says a skill was skipped, show me what is in the way and do not delete it.
+4. Test it: run "./store-assets build -c examples/paper/store-assets.json feature" (in PowerShell: .\store-assets.cmd). The first run downloads Pillow into its own folder.
+5. Show me the path of the picture it made, and remind me to start a new session to use /store-assets and /status-bar.
+```
+
+To update later, paste: `Run git pull in ~/store-assets-template`.
+
+## Install by hand
+
+You need:
 
 - **Python 3.9 or newer.** On Debian and Ubuntu also `sudo apt install python3-venv`.
 - **Chrome, Edge, Brave or Chromium.** Set `BROWSER` to its path if it is not found.
