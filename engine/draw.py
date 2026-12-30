@@ -4,7 +4,7 @@ import math
 from PIL import Image
 
 from config import fail
-from images import clean
+from statusbar import clean
 from style import BASE, FIT_JS, INDENT, THEMES, confetti
 
 

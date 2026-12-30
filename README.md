@@ -74,11 +74,11 @@ By hand, add an entry to `THEMES` in `engine/style.py`: a piece of CSS for `body
 
 ## Status bars only
 
-Puts a clean iOS, iPad or Android status bar on finished screenshots, a whole folder at a time (skill: `/status-bar`):
+Puts a clean iOS 27, iPadOS 27 or Android status bar on finished screenshots, a whole folder at a time (skill: `/status-bar`):
 
 ```bash
 ./store-assets statusbar ~/code/my-app/screenshots --out bars   # look at the compare.png it prints
-./store-assets statusbar ~/code/my-app/screenshots --in-place   # --style ios, ipad, android, android-old or none
+./store-assets statusbar ~/code/my-app/screenshots --in-place   # --style ios, ipad, ios-old, ipad-old, android, android-old or none
 ```
 
 ## What is here
@@ -87,9 +87,9 @@ Puts a clean iOS, iPad or Android status bar on finished screenshots, a whole fo
 |---|---|
 | `SKILL.md` | What Claude reads: the steps and the choices |
 | `status-bar/SKILL.md` | The second skill: status bars of existing screenshots |
-| `references/` | [Config fields](references/config.md), [design and words](references/design.md), [clean captures](references/capture.md) |
+| `references/` | [Config fields](references/config.md), [design and words](references/design.md), [clean captures](references/capture.md), [status bar shapes and sources](references/status-bars.md) |
 | `install.py` | Links the skills into Claude Code |
 | `store-assets`, `store-assets.cmd` | The command, for bash and for Windows; both run `store-assets.py` |
 | `engine/` | The generator: `presets.py` (sizes), `style.py` (looks), `draw.py` (slides), `images.py` (cards), `statusbar.py` (status bars of any screenshot) |
 | `examples/` | Two complete configs with captures, from Dotcash and Dotnote (demo data) |
-| `assets/fonts/` | Geist, Geist Mono and Doto, under the SIL Open Font License |
+| `assets/fonts/` | Geist, Geist Mono, Doto, and the basic letters of Inter for the iOS time, under the SIL Open Font License |

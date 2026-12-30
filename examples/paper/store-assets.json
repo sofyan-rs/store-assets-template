@@ -7,7 +7,7 @@
   "targets": {
     "play": {
       "preset": "play-phone", "captures": "captures/phone", "camera": "",
-      "status_bar": { "mode": "ios", "height": 57, "lift": 62, "cy": 66, "margin": 84 }
+      "status_bar": { "mode": "ios", "height": 57, "lift": 62, "cy": 66 }
     },
     "tablet": {
       "preset": "play-tablet", "captures": "captures/tablet",
@@ -15,7 +15,7 @@
     },
     "feature": {
       "preset": "feature-graphic", "captures": "captures/phone", "camera": "",
-      "status_bar": { "mode": "ios", "height": 57, "lift": 62, "cy": 66, "margin": 84 }
+      "status_bar": { "mode": "ios", "height": 57, "lift": 62, "cy": 66 }
     }
   },
   "cards": {

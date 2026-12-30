@@ -27,12 +27,12 @@ SA=~/.claude/skills/store-assets/store-assets   # PowerShell: $SA = "$HOME\.clau
 
 | Option | Use |
 |---|---|
-| `--style ios\|ipad\|android\|android-old\|none` | Default: `ios` for phones, `ipad` for tablets. `android` is the look since Android 16 QPR1 (also 17): signal bars, wifi, battery lying down. `android-old` has the wedges and the standing battery |
+| `--style ios\|ipad\|ios-old\|ipad-old\|android\|android-old\|none` | Default: `ios` for phones, `ipad` for tablets: the look of iOS 27, with a solid battery and round ends. `ios-old` and `ipad-old` have the outlined battery of iOS 26 and before. `android` is the look since Android 16 QPR1 (also 17): signal bars, wifi, battery lying down. `android-old` has the wedges and the standing battery |
 | `--time 9:41` | Another time |
-| `--date "Wed Dec 30"` | iPad only, next to the time |
+| `--date "Wed Dec 30"` | iPad only, next to the time. An American iPad writes `--time "9:41 AM"` |
 | `--height N` | Height of the old bar in pixels, when it is found wrong |
 | `--lift N` | Adds N rows at the top, when the old bar is too low. The picture gets taller, so do not use it where the size is fixed |
-| `--scale`, `--margin` | Size of the icons, distance to the sides |
+| `--scale`, `--margin` | Size of the icons, distance to the sides. Left out, `ios` and `ipad` use the sizes and places of a real device; with `--margin` the `ios` time starts at that distance instead of standing in the middle of its corner |
 
 Files of one screen size get the same icon size and position, so run a set together, not one by one.
 

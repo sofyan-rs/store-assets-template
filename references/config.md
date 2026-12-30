@@ -25,7 +25,9 @@ Paths are relative to the config file. `examples/` has two complete ones.
 - `cards`: the group of card boxes, when it is not the captures path.
 - `status_bar`, one of:
   - `{"mode": "ios", "height": 130}` paints 9:41, signal, wifi and a full battery over the top `height` rows. Optional:
-    `lift` (extra rows at the top, when the capture's bar is too short), `cy`, `scale`, `margin`.
+    `lift` (extra rows at the top, when the capture's bar is too short), `cy`, `scale`, `margin` (left out: the places of
+    a real device). This is the look of iOS 27; `"ios-old"` is the one before, and every `statusbar --style` is a mode
+    too, such as `"ipad"` or `"android"`.
   - `{"mode": "clock", "box": [x0,y0,x1,y1], "at": [x,y], "size": 52}` replaces only the time.
   - left out: the capture stays as it is.
 

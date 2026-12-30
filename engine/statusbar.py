@@ -1,14 +1,18 @@
 """Replaces the status bar of screenshots, whole files at a time: finds its height, clears it, draws a clean one.
 
-Styles   ios          9:41, signal, wifi, battery
-         ipad         9:41 (and a date), wifi, battery
+Styles   ios          9:41, signal, wifi, battery, all solid with round ends: iOS 27
+         ipad         9:41 (and a date), wifi, battery: iPadOS 27
+         ios-old      thin arcs and an outlined battery: up to iOS 26
+         ipad-old     the same for iPad: up to iPadOS 26
          android      time, signal, wifi, battery lying down: Android 16 QPR1 and 17 on a Pixel
          android-old  time, wifi and signal as wedges, battery standing: up to Android 16
          none         an empty bar
 
-The shapes of "android" are those of the Android Open Source Project (branch android17-release: SettingsLib's
-ic_mobile_4_4_bar and ic_wifi_3, SystemUI's BatteryFrame.kt), Apache License 2.0.
+"ios" and "ipad" are drawn from measurements of Apple's own iOS 27 and iPadOS 27 screenshots: the numbers and their
+sources are in references/status-bars.md. The shapes of "android" are those of the Android Open Source Project (branch
+android17-release: SettingsLib's ic_mobile_4_4_bar and ic_wifi_3, SystemUI's BatteryFrame.kt), Apache License 2.0.
 """
+import math
 import re
 from pathlib import Path
 
@@ -17,7 +21,7 @@ from PIL import Image, ImageDraw
 from config import FONTS, fail
 from images import S, _font, ink_on
 
-STYLES = ("ios", "ipad", "android", "android-old", "none")
+STYLES = ("ios", "ipad", "ios-old", "ipad-old", "android", "android-old", "none")
 
 WIFI = (  # 16.21 x 12
     "M12.659,7.45C13.199,6.91 13.149,6.01 12.479,5.64C11.179,4.92 9.689,4.51 8.109,4.51C6.529,4.51 5.029,4.92 3.739,5.64"
@@ -104,16 +108,94 @@ def _android(d, right, y, u, ink):
         box(x + i * 4.5 * q, 6 - h, 2.5, h, 1.25)
 
 
-def draw(width, height, bg, style, time="9:41", date="", scale=1.0, margin=92.0, cy=None):
-    """A bar of width x height pixels. scale 1 draws the glyphs for a 1260 px wide phone."""
+# iOS 27, in points, from the middle of the battery. y points down.
+#   bars: width, distance, heights, bottom / wifi: height, bottom / battery: width, height, radius
+#   gaps: signal to wifi, wifi to battery / time: height of the digits, baseline, weight
+IPHONE = {"bars": (3.57, 5.86, (6.77, 8.76, 11.4, 14), 6.35), "wifi": (14, 6.35), "battery": (27.67, 14, 4.47),
+          "gaps": (7.1, 7.5), "time": (12.39, 6.35, 600)}
+IPAD = {"bars": (2.75, 4.5, (5.74, 7.4, 9.5, 11.4), 5.97), "wifi": (10.8, 4.96), "battery": (24, 12, 3.76),
+        "gaps": (5.4, 5.55), "time": (9.87, 5, 530)}
+CLOCK = FONTS / "inter_clock.ttf"  # the letters nearest to SF Pro, which may not be shipped
+
+
+def _time(d, x, y, cap, weight, text, ink, centred):
+    """The time as iOS sets it: the colon stands in the middle of the digits' height."""
+    font = _font(CLOCK, cap / .728, weight)
+    x -= font.getlength(text) / 2 if centred else font.getbbox(text[:1], anchor="ls")[0]
+    for i, ch in enumerate(text):
+        d.text((x + font.getlength(text[:i]), y - (cap * .147 if ch == ":" else 0)), ch, font=font, fill=ink, anchor="ls")
+
+
+def _ios27(d, right, y, q, ink, shape, signal):
+    """Signal (when asked), wifi and a full battery, ending at `right`. q is the size of a point."""
+    def box(x, top, w, h, r):
+        d.rounded_rectangle([round(x), round(y + top * q), round(x + w * q) - 1, round(y + (top + h) * q) - 1], radius=r * q, fill=ink)
+    # Battery: solid, and a cap that is a slice of a circle.
+    w, h, r = shape["battery"]
+    x = right - (w + 2.93) * q
+    box(x, -h / 2, w, h, r)
+    deep, half = 1.93, 2.36
+    curve = (half ** 2 + deep ** 2) / (2 * deep)
+    span = math.asin(half / curve)
+    turns = [span * i / 16 for i in range(-16, 17)]
+    d.polygon([(right - (curve - curve * math.cos(t)) * q, y + curve * math.sin(t) * q) for t in turns], fill=ink)
+    # Wifi: two arcs with round ends, and a wedge with round corners. Sizes are parts of its height.
+    h, bottom = shape["wifi"]
+    x -= (shape["gaps"][1] + h * 1.362 / 2) * q
+    s, foot = h * q, y + bottom * q
+
+    def dot(cx, cy, r):
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=ink)
+
+    def fan(cy, r0, r1, half):
+        turns = [half * i / 48 for i in range(-48, 49)]
+        d.polygon([(x + r1 * math.sin(t), cy - r1 * math.cos(t)) for t in turns]
+                  + [(x + r0 * math.sin(t), cy - r0 * math.cos(t)) for t in reversed(turns)], fill=ink)
+    thick = .1913 * s / 2
+    for cy, r, half in ((foot - .033 * s, .8716 * s, .7408), (foot - .003 * s, .5415 * s, .6817)):
+        fan(cy, r - thick, r + thick, half)
+        for side in (-1, 1):
+            dot(x + side * r * math.sin(half), cy - r * math.cos(half), thick)
+    tip, r, half, soft, blunt = foot - .0544 * s, .1874 * s, .8902, .0544 * s, .085 * s
+    fan(tip, 0, r + soft, half)
+    for side in (-1, 1):  # from the blunt tip up to each corner
+        for t in (i / 24 for i in range(25)):
+            dot(x + side * t * r * math.sin(half), (1 - t) * (foot - blunt) + t * (tip - r * math.cos(half)), blunt + t * (soft - blunt))
+    if signal:
+        w, step, heights, bottom = shape["bars"]
+        x -= (h * 1.362 / 2 + shape["gaps"][0] + 3 * step + w) * q
+        for i, h in enumerate(heights):
+            box(x + i * step * q, bottom - h, w, h, w / 2)
+
+
+def natural(style, w, h):
+    """(scale, margin) that "ios" and "ipad" have on a real screen of this size. Margin None: the iPhone's own places."""
+    long = max(w, h)
+    if style == "ipad" or long / min(w, h) < 1.75:  # a tablet shows smaller glyphs, near the corners
+        return long / (4030 if style == "ipad" else 4700), round(long * .0189)
+    return min(w, h) / 1260, None
+
+
+def draw(width, height, bg, style, time="9:41", date="", scale=1.0, margin=92.0, cy=None, font_path=FONTS / "geist.ttf"):
+    """A bar of width x height pixels. scale 1 draws the glyphs for a 1260 px wide phone.
+
+    `margin` None is for "ios" only: the time in the middle of the space left of the Dynamic Island, as on an iPhone."""
     img = Image.new("RGB", (width * S, height * S), bg)
     if style == "none":
         return img.resize((width, height))
     d = ImageDraw.Draw(img)
     ink = ink_on(bg)
     dim = tuple(round(b + (i - b) * .4) for b, i in zip(bg, ink))
-    u, y, left, right = scale * S, (height / 2 if cy is None else cy) * S, margin * S, (width - margin) * S
-    text = FONTS / "geist.ttf"
+    u, y = scale * S, (height / 2 if cy is None else cy) * S
+    left, right = (.187 * width * S, .9125 * width * S) if margin is None else (margin * S, (width - margin) * S)
+    if style in ("ios", "ipad"):
+        q, shape = 2.93 * u, IPAD if style == "ipad" else IPHONE
+        cap, base, weight = shape["time"]
+        label = f"{time}   {date}" if style == "ipad" and date else time
+        _time(d, left, y + base * q, cap * q, weight, label, ink, margin is None)
+        _ios27(d, right, y, q, ink, shape, style == "ios")
+        return img.resize((width, height), Image.LANCZOS)
+    text = font_path
     if style == "android":
         d.text((left, y), time, font=_font(text, 41 * u, 560), fill=ink, anchor="lm")
         _android(d, right, y, u, ink)
@@ -125,13 +207,49 @@ def draw(width, height, bg, style, time="9:41", date="", scale=1.0, margin=92.0,
         d.polygon([(right - 40 * u, y - 18 * u), (right - 40 * u, y + 18 * u), (right - 76 * u, y + 18 * u)], fill=ink)
         d.pieslice([right - 155 * u, y - 24 * u, right - 71 * u, y + 60 * u], 225, 315, fill=ink)
         return img.resize((width, height), Image.LANCZOS)
-    label = f"{time}   {date}" if style == "ipad" and date else time
+    label = f"{time}   {date}" if style == "ipad-old" and date else time
     d.text((left, y), label, font=_font(text, 46 * u), fill=ink, anchor="lm")
     _battery(d, right, y, u, ink, dim)
     _wifi(d, right - 112 * u, y + 17 * u, u, ink, bg)
-    if style == "ios":
+    if style == "ios-old":
         _signal(d, right - 216 * u, y, u, ink)
     return img.resize((width, height), Image.LANCZOS)
+
+
+def clean(img, bar, font_path):
+    """Applies a target's `status_bar`. Returns (image, rows added at the top).
+
+    {"mode": "ios", "height": 130, "lift": 0, "cy": 78, "scale": 1, "margin": 92}
+        paints over the top `height` rows; `lift` adds rows first, for a bar too short to hold the iOS one. Any of STYLES
+        is a mode too.
+    {"mode": "clock", "box": [x0, y0, x1, y1], "at": [x, y], "size": 52, "text": "9:41"}
+        only replaces the time, as when a simulator's region writes 09.41.
+    """
+    img = img.convert("RGB")
+    if not bar:
+        return img, 0
+    if bar["mode"] == "clock":
+        box = tuple(bar["box"])
+        bg = img.getpixel(box[:2])
+        d = ImageDraw.Draw(img)
+        d.rectangle(box, fill=bg)
+        d.text(tuple(bar["at"]), bar.get("text", "9:41"), font=_font(font_path, bar["size"], 600), fill=ink_on(bg),
+               anchor=bar.get("anchor", "mm"))
+        return img, 0
+    style = bar["mode"]
+    if style not in STYLES:
+        fail(f"status_bar: no mode \"{style}\". There is clock, {', '.join(STYLES)}")
+    height, lift = bar["height"], bar.get("lift", 0)
+    k, margin = img.width / 1260, round(92 * img.width / 1260)
+    if style in ("ios", "ipad"):
+        k, margin = natural(style, *img.size)
+    bg = img.getpixel((2, height + 4))
+    out = Image.new("RGB", (img.width, img.height + lift), bg)
+    out.paste(img.crop((0, height, img.width, img.height)), (0, height + lift))
+    full = height + lift
+    out.paste(draw(img.width, full, bg, style, scale=bar.get("scale", k), margin=bar.get("margin", margin),
+                   cy=bar.get("cy", round(full * .58)), font_path=font_path), (0, 0))
+    return out, lift
 
 
 def replace(src: Path, dest: Path, style=None, time="9:41", date="", height=None, lift=0, scale=None, margin=None, fit=None):
@@ -150,8 +268,11 @@ def replace(src: Path, dest: Path, style=None, time="9:41", date="", height=None
     full = found + lift
     # Glyphs: as large as the screen suggests, but never taller than two thirds of the bar.
     room = min(fit or found, found) + lift
-    k = scale or min((max(w, h) / 2400 if tablet else w / 1260), room * .62 / 46)
-    m = margin if margin is not None else (round(w * .024) if tablet else round(w * .07))
+    size, side = (max(w, h) / 2400, round(w * .024)) if tablet else (w / 1260, round(w * .07))
+    if style in ("ios", "ipad"):
+        size, side = natural(style, w, h)
+    k = scale or min(size, room * .62 / 46)
+    m = side if margin is None else margin
     bg = rgb.getpixel((w // 2, 1))
     out = Image.new("RGB", (w, h + lift), bg)
     out.paste(rgb.crop((0, found, w, h)), (0, full))
