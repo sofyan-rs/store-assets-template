@@ -9,13 +9,20 @@ size. It is also a Claude Code skill, so you can ask for "store screenshots" in 
 
 ## Install
 
+Works on macOS, Windows and Linux. You need:
+
+- **Python 3.9 or newer.** On Debian and Ubuntu also `sudo apt install python3-venv`.
+- **Chrome, Edge, Brave or Chromium.** Set `BROWSER` to its path if it is not found.
+
 ```bash
-ln -s "$PWD" ~/.claude/skills/store-assets
-ln -s "$PWD/status-bar" ~/.claude/skills/status-bar
+git clone https://github.com/sofyan-rs/store-assets-template.git
+cd store-assets-template
+python3 install.py      # Windows: py install.py
 ```
 
-Needs Python 3 and a Chrome-like browser (`BROWSER=/path/to/chrome` if it is not found). The first run installs Pillow in
-`~/.cache/store-assets`.
+`install.py` links the two skills, `store-assets` and `status-bar`, into `~/.claude/skills`; `git pull` updates them. Keep the
+folder where it is, or run `install.py` again after you move it (delete the old links first). The first run of the
+generator installs Pillow in its own folder (`~/.cache/store-assets`, on Windows `%LOCALAPPDATA%\store-assets`).
 
 ## Use
 
@@ -27,6 +34,8 @@ In Claude Code: `/store-assets`, or "make store screenshots for this app". By ha
 ./store-assets build -c ~/code/my-app/store-assets/store-assets.json
 ```
 
+On Windows, in PowerShell or cmd, write `.\store-assets.cmd` in place of `./store-assets`; in Git Bash it is the same as here.
+
 Try it: `./store-assets build -c examples/dots/store-assets.json`, then open `examples/dots/out/*/contact_sheet.png`.
 
 ## Status bars only
@@ -34,8 +43,8 @@ Try it: `./store-assets build -c examples/dots/store-assets.json`, then open `ex
 Puts a clean iOS, iPad or Android status bar on finished screenshots, a whole folder at a time (skill: `/status-bar`):
 
 ```bash
-./store-assets statusbar ~/code/my-app/screenshots --out /tmp/bars   # look at the compare.png it prints
-./store-assets statusbar ~/code/my-app/screenshots --in-place        # --style ios, ipad, android or none
+./store-assets statusbar ~/code/my-app/screenshots --out bars   # look at the compare.png it prints
+./store-assets statusbar ~/code/my-app/screenshots --in-place   # --style ios, ipad, android or none
 ```
 
 ## What is here
@@ -45,6 +54,8 @@ Puts a clean iOS, iPad or Android status bar on finished screenshots, a whole fo
 | `SKILL.md` | What Claude reads: the steps and the choices |
 | `status-bar/SKILL.md` | The second skill: status bars of existing screenshots |
 | `references/` | [Config fields](references/config.md), [design and words](references/design.md), [clean captures](references/capture.md) |
+| `install.py` | Links the skills into Claude Code |
+| `store-assets`, `store-assets.cmd` | The command, for bash and for Windows; both run `store-assets.py` |
 | `engine/` | The generator: `presets.py` (sizes), `style.py` (looks), `draw.py` (slides), `images.py` (cards), `statusbar.py` (status bars of any screenshot) |
 | `examples/` | Two complete configs with captures, from Dotcash and Dotnote (demo data) |
 | `assets/fonts/` | Geist, Geist Mono and Doto, under the SIL Open Font License |

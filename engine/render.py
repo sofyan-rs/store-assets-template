@@ -1,9 +1,11 @@
 """Renders pages with headless Chrome and puts a set on one sheet for review."""
 import glob
+import itertools
 import math
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 from PIL import Image
@@ -11,23 +13,36 @@ from PIL import Image
 from config import fail
 
 
-def find_browser():
-    """$BROWSER, an installed Chrome-like browser, then the headless ones Playwright and Puppeteer download."""
-    home = str(Path.home())
-    found = [os.environ.get("BROWSER", ""),
-             "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-             "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
-             "/Applications/Chromium.app/Contents/MacOS/Chromium",
-             r"C:\Program Files\Google\Chrome\Application\chrome.exe",
-             os.path.expandvars(r"%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe"),
-             *(shutil.which(n) or "" for n in ("google-chrome", "chromium", "chromium-browser", "brave-browser"))]
-    for root in (home + "/Library/Caches/ms-playwright", home + "/.cache/ms-playwright", home + "/.cache/puppeteer"):
+def _installed():
+    """Where Chrome-like browsers are on this system, best first."""
+    if sys.platform == "darwin":
+        return [f"/Applications/{n}.app/Contents/MacOS/{n}" for n in ("Google Chrome", "Brave Browser", "Chromium", "Microsoft Edge")]
+    if os.name == "nt":
+        roots = [os.environ.get(v) for v in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA")]
+        return [os.path.join(root, *app.split("/")) for app in (
+            "Google/Chrome/Application/chrome.exe", "BraveSoftware/Brave-Browser/Application/brave.exe",
+            "Chromium/Application/chrome.exe", "Microsoft/Edge/Application/msedge.exe") for root in roots if root]
+    return [shutil.which(n) or "" for n in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "brave-browser",
+                                            "microsoft-edge", "microsoft-edge-stable")]
+
+
+def _downloaded():
+    """The headless ones Playwright and Puppeteer keep, newest first."""
+    home = Path.home()
+    roots = [os.environ.get("PLAYWRIGHT_BROWSERS_PATH"), home / "Library/Caches/ms-playwright", home / ".cache/ms-playwright",
+             Path(os.environ.get("LOCALAPPDATA", home)) / "ms-playwright", home / ".cache/puppeteer"]
+    end = ".exe" if os.name == "nt" else ""
+    for root in filter(None, roots):
         for name in ("chrome-headless-shell", "headless_shell", "chrome"):
-            found += sorted(glob.glob(f"{root}/**/{name}", recursive=True), reverse=True)
-    for c in found:
+            yield from sorted(glob.glob(f"{glob.escape(str(root))}/**/{name}{end}", recursive=True), reverse=True)
+
+
+def find_browser():
+    """$BROWSER, an installed Chrome-like browser, then a downloaded one."""
+    for c in itertools.chain([os.environ.get("BROWSER", "")], _installed(), _downloaded()):
         if c and os.path.isfile(c) and os.access(c, os.X_OK):
             return c
-    fail("no Chrome found. Set BROWSER=/path/to/chrome, or run: npx playwright install chromium-headless-shell")
+    fail("no Chrome, Edge, Brave or Chromium found. Set BROWSER to its path, or run: npx playwright install chromium-headless-shell")
 
 
 def render(browser, html, page, size, unit, dest):
@@ -37,14 +52,21 @@ def render(browser, html, page, size, unit, dest):
     page.parent.mkdir(parents=True, exist_ok=True)
     page.write_text(html, encoding="utf-8")
     tmp, profile = page.with_suffix(".raw.png"), page.with_suffix(".profile")
+    # Chrome refuses its sandbox as root, which is what a Linux container runs as; the pages are our own.
+    container = ["--no-sandbox", "--disable-dev-shm-usage"] if sys.platform.startswith("linux") and os.geteuid() == 0 else []
     try:
-        subprocess.run([browser, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--force-device-scale-factor={k:.6f}",
+        subprocess.run([browser, *container, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--force-device-scale-factor={k:.6f}",
                         f"--window-size={math.ceil(w / k)},{math.ceil(h / k) + 1}", "--allow-file-access-from-files",
                         "--virtual-time-budget=4000", f"--user-data-dir={profile}", f"--screenshot={tmp}", page.as_uri()],
                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=90)
+    except (subprocess.SubprocessError, OSError) as e:
+        fail(f"{dest.name}: {browser} did not work ({type(e).__name__}). Set BROWSER to another Chrome-like browser")
     finally:
         shutil.rmtree(profile, ignore_errors=True)
-    img = Image.open(tmp).convert("RGB")
+    if not tmp.exists():
+        fail(f"{dest.name}: {browser} made no picture. A Chromium from Snap cannot read hidden folders or /tmp: set BROWSER to another one")
+    with Image.open(tmp) as shot:
+        img = shot.convert("RGB")
     if img.width < w or img.height < h:
         fail(f"{dest.name}: Chrome gave {img.size}, wanted {size}")
     dest.parent.mkdir(parents=True, exist_ok=True)

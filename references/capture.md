@@ -13,6 +13,8 @@ pictures. Use content that looks lived-in, nothing over budget or broken, and no
 
 ## iOS simulator
 
+Only on a Mac. On Windows and Linux, use an Android emulator, or captures someone made on a Mac.
+
 ```bash
 xcrun simctl boot <udid> && xcrun simctl bootstatus <udid>
 xcrun simctl status_bar <udid> override --time 9:41 --batteryState discharging --batteryLevel 100 --wifiBars 3 --cellularBars 4
@@ -29,6 +31,9 @@ xcrun simctl io <udid> screenshot home.png
 - The widget gallery shows sample figures. Add the widgets to a home screen and crop them there.
 
 ## Android emulator
+
+`adb` is in the SDK's `platform-tools`: `~/Library/Android/sdk` (Mac), `~/Android/Sdk` (Linux), `%LOCALAPPDATA%\Android\Sdk`
+(Windows). In PowerShell 5, `> home.png` breaks the picture: use Git Bash or cmd, or `screencap -p /sdcard/s.png` and `adb pull`.
 
 ```bash
 adb -s emulator-5554 shell settings put global sysui_demo_allowed 1

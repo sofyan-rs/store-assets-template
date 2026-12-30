@@ -7,12 +7,12 @@ description: Replace the status bar of existing screenshots with a clean iOS, iP
 
 Changes the bar in finished screenshots. The app below it is not touched. For full store pictures (frames, headlines), use the `store-assets` skill.
 
-The command is `store-assets` in the parent of this skill's real folder (the skill is a symlink into the repository):
+The command belongs to the `store-assets` skill, which is installed together with this one:
 
 ```bash
-SA="$(cd "$(dirname "$(readlink -f ~/.claude/skills/status-bar/SKILL.md)")/.." && pwd)/store-assets"
-"$SA" statusbar path/to/folder --out /tmp/bars     # try first
-"$SA" statusbar path/to/folder --in-place          # then write over the files
+SA=~/.claude/skills/store-assets/store-assets   # PowerShell: $SA = "$HOME\.claude\skills\store-assets\store-assets.cmd", then & $SA …
+"$SA" statusbar path/to/folder --out <temporary folder>   # try first
+"$SA" statusbar path/to/folder --in-place                 # then write over the files
 ```
 
 ## Steps

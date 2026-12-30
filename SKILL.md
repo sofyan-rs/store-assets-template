@@ -9,12 +9,14 @@ argument-hint: "[app folder] [dots|paper|rings]"
 One config file per app (`store-assets.json`), one command, every store size. This folder has the generator:
 
 ```bash
-SA="<folder of this SKILL.md>/store-assets"
+SA=~/.claude/skills/store-assets/store-assets   # PowerShell: $SA = "$HOME\.claude\skills\store-assets\store-assets.cmd", then & $SA …
 "$SA" init <app>/store-assets --theme dots     # or paper, rings
 "$SA" measure captures/phone/home.png 80 1700  # a card's box and radius, from a point on its plain fill
 "$SA" build -c <app>/store-assets/store-assets.json [target ...] [--only 02_name]
 "$SA" check -c <app>/store-assets/store-assets.json
 ```
+
+It works on macOS, Windows and Linux; the first run on a computer installs Pillow. If it finds no browser, set `BROWSER`.
 
 Read when you need it: `references/config.md` (every field), `references/design.md` (words, look, order),
 `references/capture.md` (clean captures from simulators and emulators). Working configs: `examples/dots`, `examples/paper`.

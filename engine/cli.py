@@ -105,7 +105,7 @@ def init(folder, theme):
     dest.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     ignore = folder / ".gitignore"
     if not ignore.exists():
-        ignore.write_text("_work/\n")
+        ignore.write_text("_work/\n", encoding="utf-8")
     if not (folder / "icon.png").exists():
         shutil.copy(HOME / "assets/icon-placeholder.png", folder / "icon.png")
     print(f"made {dest}\nNext: put captures in {folder / 'captures/phone'}, your icon at {folder / 'icon.png'}, then: store-assets build -c {dest}")
