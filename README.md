@@ -44,7 +44,7 @@ Puts a clean iOS, iPad or Android status bar on finished screenshots, a whole fo
 
 ```bash
 ./store-assets statusbar ~/code/my-app/screenshots --out bars   # look at the compare.png it prints
-./store-assets statusbar ~/code/my-app/screenshots --in-place   # --style ios, ipad, android or none
+./store-assets statusbar ~/code/my-app/screenshots --in-place   # --style ios, ipad, android, android-old or none
 ```
 
 ## What is here

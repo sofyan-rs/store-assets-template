@@ -4,7 +4,7 @@
     store-assets build [-c store-assets.json] [target ...] [--only slide]
     store-assets measure <capture.png> <x> <y>          a card's box and corner radius, from a point on its plain fill
     store-assets check [-c store-assets.json]           sizes and words, without rendering
-    store-assets statusbar <file or folder ...> [--out folder | --in-place] [--style ios|ipad|android|none]
+    store-assets statusbar <file or folder ...> [--out folder | --in-place] [--style ios|ipad|android|android-old|none]
                                                          a clean status bar on any screenshots
     store-assets presets                                 the store slots and their sizes
 """

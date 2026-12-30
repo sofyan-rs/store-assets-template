@@ -27,7 +27,7 @@ SA=~/.claude/skills/store-assets/store-assets   # PowerShell: $SA = "$HOME\.clau
 
 | Option | Use |
 |---|---|
-| `--style ios\|ipad\|android\|none` | Default: `ios` for phones, `ipad` for tablets |
+| `--style ios\|ipad\|android\|android-old\|none` | Default: `ios` for phones, `ipad` for tablets. `android` is the look since Android 16 QPR1 (also 17): signal bars, wifi, battery lying down. `android-old` has the wedges and the standing battery |
 | `--time 9:41` | Another time |
 | `--date "Wed Dec 30"` | iPad only, next to the time |
 | `--height N` | Height of the old bar in pixels, when it is found wrong |
