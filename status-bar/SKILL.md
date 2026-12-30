@@ -32,7 +32,8 @@ SA=~/.claude/skills/store-assets/store-assets   # PowerShell: $SA = "$HOME\.clau
 | `--date "Wed Dec 30"` | iPad only, next to the time. An American iPad writes `--time "9:41 AM"` |
 | `--height N` | Height of the old bar in pixels, when it is found wrong |
 | `--lift N` | Adds N rows at the top, when the old bar is too low. The picture gets taller, so do not use it where the size is fixed |
-| `--scale`, `--margin` | Size of the icons, distance to the sides. Left out, `ios` and `ipad` use the sizes and places of a real device; with `--margin` the `ios` time starts at that distance instead of standing in the middle of its corner |
+| `--scale`, `--margin` | Size of the icons, distance to the sides. Left out, `ios` has the size of a real iPhone, and `ipad` is drawn larger than on a real iPad, to be read in a store picture (real size: `--scale` = long side in pixels / 4700, so 0.585 for 2752). The time starts as far from the left as the battery ends from the right |
+| `--island` | `ios` only: the time further in, where a real iPhone has it beside the Dynamic Island. For pictures that go into a frame with an island |
 
 Files of one screen size get the same icon size and position, so run a set together, not one by one.
 

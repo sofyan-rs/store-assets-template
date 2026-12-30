@@ -25,7 +25,8 @@ class Sheet:
             src = self.t["folder"] / f"{name}.png"
             if not src.exists():
                 self.c.file(src)
-            img, self.lift[name] = clean(Image.open(src), self.t.get("status_bar"), self.c.fonts["text"])
+            img, self.lift[name] = clean(Image.open(src), self.t.get("status_bar"), self.c.fonts["text"],
+                                          self.t["camera"] == "island")
             img.save(out)
         return out, Image.open(out).size
 

@@ -111,27 +111,29 @@ def _android(d, right, y, u, ink):
 # iOS 27, in points, from the middle of the battery. y points down.
 #   bars: width, distance, heights, bottom / wifi: height, bottom / battery: width, height, radius
 #   gaps: signal to wifi, wifi to battery / time: height of the digits, baseline, weight
-IPHONE = {"bars": (3.57, 5.86, (6.77, 8.76, 11.4, 14), 6.35), "wifi": (14, 6.35), "battery": (27.67, 14, 4.47),
-          "gaps": (7.1, 7.5), "time": (12.39, 6.35, 600)}
-IPAD = {"bars": (2.75, 4.5, (5.74, 7.4, 9.5, 11.4), 5.97), "wifi": (10.8, 4.96), "battery": (24, 12, 3.76),
-        "gaps": (5.4, 5.55), "time": (9.87, 5, 530)}
+SHAPE = {"bars": (3.57, 5.86, (6.77, 8.76, 11.4, 14), 6.35), "wifi": (14, 6.35), "battery": (27.67, 14, 4.47),
+         "gaps": (7.1, 7.5), "time": (12.39, 6.35, 600)}
 CLOCK = FONTS / "inter_clock.ttf"  # the letters nearest to SF Pro, which may not be shipped
 
 
-def _time(d, x, y, cap, weight, text, ink, centred):
-    """The time as iOS sets it: the colon stands in the middle of the digits' height."""
+def _time(d, x, y, cap, weight, text, ink, middle):
+    """The time as iOS sets it: the colon stands in the middle of the digits' height. x is the left edge of its ink, or its middle."""
     font = _font(CLOCK, cap / .728, weight)
-    x -= font.getlength(text) / 2 if centred else font.getbbox(text[:1], anchor="ls")[0]
+    if middle:
+        x -= font.getlength(text) / 2
+    else:
+        glyph, (gap, _) = font.getmask2(text[:1], "L", anchor="ls")
+        x -= gap + glyph.getbbox()[0]
     for i, ch in enumerate(text):
         d.text((x + font.getlength(text[:i]), y - (cap * .147 if ch == ":" else 0)), ch, font=font, fill=ink, anchor="ls")
 
 
-def _ios27(d, right, y, q, ink, shape, signal):
+def _ios27(d, right, y, q, ink, signal):
     """Signal (when asked), wifi and a full battery, ending at `right`. q is the size of a point."""
     def box(x, top, w, h, r):
         d.rounded_rectangle([round(x), round(y + top * q), round(x + w * q) - 1, round(y + (top + h) * q) - 1], radius=r * q, fill=ink)
     # Battery: solid, and a cap that is a slice of a circle.
-    w, h, r = shape["battery"]
+    w, h, r = SHAPE["battery"]
     x = right - (w + 2.93) * q
     box(x, -h / 2, w, h, r)
     deep, half = 1.93, 2.36
@@ -140,8 +142,8 @@ def _ios27(d, right, y, q, ink, shape, signal):
     turns = [span * i / 16 for i in range(-16, 17)]
     d.polygon([(right - (curve - curve * math.cos(t)) * q, y + curve * math.sin(t) * q) for t in turns], fill=ink)
     # Wifi: two arcs with round ends, and a wedge with round corners. Sizes are parts of its height.
-    h, bottom = shape["wifi"]
-    x -= (shape["gaps"][1] + h * 1.362 / 2) * q
+    h, bottom = SHAPE["wifi"]
+    x -= (SHAPE["gaps"][1] + h * 1.362 / 2) * q
     s, foot = h * q, y + bottom * q
 
     def dot(cx, cy, r):
@@ -162,24 +164,29 @@ def _ios27(d, right, y, q, ink, shape, signal):
         for t in (i / 24 for i in range(25)):
             dot(x + side * t * r * math.sin(half), (1 - t) * (foot - blunt) + t * (tip - r * math.cos(half)), blunt + t * (soft - blunt))
     if signal:
-        w, step, heights, bottom = shape["bars"]
-        x -= (h * 1.362 / 2 + shape["gaps"][0] + 3 * step + w) * q
+        w, step, heights, bottom = SHAPE["bars"]
+        x -= (h * 1.362 / 2 + SHAPE["gaps"][0] + 3 * step + w) * q
         for i, h in enumerate(heights):
             box(x + i * step * q, bottom - h, w, h, w / 2)
 
 
-def natural(style, w, h):
-    """(scale, margin) that "ios" and "ipad" have on a real screen of this size. Margin None: the iPhone's own places."""
+TABLET = .866  # "ios" and "ipad" on a tablet, next to the old glyphs: a battery and a time about as large as those
+
+
+def natural(w, h):
+    """(scale, margin) of "ios" and "ipad" on a screen of this size. Margin None: the iPhone's own."""
     long = max(w, h)
-    if style == "ipad" or long / min(w, h) < 1.75:  # a tablet shows smaller glyphs, near the corners
-        return long / (4030 if style == "ipad" else 4700), round(long * .0189)
+    if long / min(w, h) < 1.75:
+        return long / 2400 * TABLET, round(long * .0189)
     return min(w, h) / 1260, None
 
 
-def draw(width, height, bg, style, time="9:41", date="", scale=1.0, margin=92.0, cy=None, font_path=FONTS / "geist.ttf"):
+def draw(width, height, bg, style, time="9:41", date="", scale=1.0, margin=92.0, cy=None, font_path=FONTS / "geist.ttf",
+         island=False):
     """A bar of width x height pixels. scale 1 draws the glyphs for a 1260 px wide phone.
 
-    `margin` None is for "ios" only: the time in the middle of the space left of the Dynamic Island, as on an iPhone."""
+    `margin` None is for "ios" only: the battery ends where it does on an iPhone, and the time starts as far from its own side.
+    With `island` the time stands in the middle of the space left of the Dynamic Island, as on an iPhone."""
     img = Image.new("RGB", (width * S, height * S), bg)
     if style == "none":
         return img.resize((width, height))
@@ -187,13 +194,15 @@ def draw(width, height, bg, style, time="9:41", date="", scale=1.0, margin=92.0,
     ink = ink_on(bg)
     dim = tuple(round(b + (i - b) * .4) for b, i in zip(bg, ink))
     u, y = scale * S, (height / 2 if cy is None else cy) * S
-    left, right = (.187 * width * S, .9125 * width * S) if margin is None else (margin * S, (width - margin) * S)
+    middle = island and margin is None
+    margin = .0875 * width if margin is None else margin
+    left, right = (.187 * width if middle else margin) * S, (width - margin) * S
     if style in ("ios", "ipad"):
-        q, shape = 2.93 * u, IPAD if style == "ipad" else IPHONE
-        cap, base, weight = shape["time"]
+        q = 2.93 * u
+        cap, base, weight = SHAPE["time"]
         label = f"{time}   {date}" if style == "ipad" and date else time
-        _time(d, left, y + base * q, cap * q, weight, label, ink, margin is None)
-        _ios27(d, right, y, q, ink, shape, style == "ios")
+        _time(d, left, y + base * q, cap * q, weight, label, ink, middle)
+        _ios27(d, right, y, q, ink, style == "ios")
         return img.resize((width, height), Image.LANCZOS)
     text = font_path
     if style == "android":
@@ -216,12 +225,12 @@ def draw(width, height, bg, style, time="9:41", date="", scale=1.0, margin=92.0,
     return img.resize((width, height), Image.LANCZOS)
 
 
-def clean(img, bar, font_path):
+def clean(img, bar, font_path, island=False):
     """Applies a target's `status_bar`. Returns (image, rows added at the top).
 
     {"mode": "ios", "height": 130, "lift": 0, "cy": 78, "scale": 1, "margin": 92}
         paints over the top `height` rows; `lift` adds rows first, for a bar too short to hold the iOS one. Any of STYLES
-        is a mode too.
+        is a mode too. `island`: the device frame has a Dynamic Island, so the time goes to its place beside it.
     {"mode": "clock", "box": [x0, y0, x1, y1], "at": [x, y], "size": 52, "text": "9:41"}
         only replaces the time, as when a simulator's region writes 09.41.
     """
@@ -242,17 +251,18 @@ def clean(img, bar, font_path):
     height, lift = bar["height"], bar.get("lift", 0)
     k, margin = img.width / 1260, round(92 * img.width / 1260)
     if style in ("ios", "ipad"):
-        k, margin = natural(style, *img.size)
+        k, margin = natural(*img.size)
     bg = img.getpixel((2, height + 4))
     out = Image.new("RGB", (img.width, img.height + lift), bg)
     out.paste(img.crop((0, height, img.width, img.height)), (0, height + lift))
     full = height + lift
     out.paste(draw(img.width, full, bg, style, scale=bar.get("scale", k), margin=bar.get("margin", margin),
-                   cy=bar.get("cy", round(full * .58)), font_path=font_path), (0, 0))
+                   cy=bar.get("cy", round(full * .58)), font_path=font_path, island=island), (0, 0))
     return out, lift
 
 
-def replace(src: Path, dest: Path, style=None, time="9:41", date="", height=None, lift=0, scale=None, margin=None, fit=None):
+def replace(src: Path, dest: Path, style=None, time="9:41", date="", height=None, lift=0, scale=None, margin=None, fit=None,
+            island=False):
     """Writes `src` with a new bar to `dest`. Size and transparency stay, unless `lift` adds rows. Returns the notes.
 
     `fit` is the bar height the glyphs are sized and centred for: the lowest bar of a set keeps the whole set alike."""
@@ -268,15 +278,17 @@ def replace(src: Path, dest: Path, style=None, time="9:41", date="", height=None
     full = found + lift
     # Glyphs: as large as the screen suggests, but never taller than two thirds of the bar.
     room = min(fit or found, found) + lift
+    most = room * .62 / 46
     size, side = (max(w, h) / 2400, round(w * .024)) if tablet else (w / 1260, round(w * .07))
     if style in ("ios", "ipad"):
-        size, side = natural(style, w, h)
-    k = scale or min(size, room * .62 / 46)
+        size, side = natural(w, h)
+        most *= TABLET if tablet else 1
+    k = scale or min(size, most)
     m = side if margin is None else margin
     bg = rgb.getpixel((w // 2, 1))
     out = Image.new("RGB", (w, h + lift), bg)
     out.paste(rgb.crop((0, found, w, h)), (0, full))
-    out.paste(draw(w, full, bg, style, time, date, k, m, room / 2), (0, 0))
+    out.paste(draw(w, full, bg, style, time, date, k, m, room / 2, island=island), (0, 0))
     if alpha is not None:
         a = Image.new("L", out.size, 255)
         a.paste(alpha.crop((0, found, w, h)), (0, full))

@@ -127,7 +127,7 @@ def statusbar(a):
         shutil.copy(f, before)
         dest = f if a.in_place else out / f.name
         print(bars.replace(before if a.in_place else f, dest, a.style, a.time, a.date, a.height, a.lift, a.scale, a.margin,
-                           low.get(bars.Image.open(before).size)).replace(before.name, f.name))
+                           low.get(bars.Image.open(before).size), a.island).replace(before.name, f.name))
         pairs.append((before, dest))
     sheet = keep / "compare.png"
     bars.compare(pairs, sheet)
@@ -164,6 +164,7 @@ def main():
     a.add_argument("--lift", type=int, default=0, help="rows to add at the top, when the bar is too low for the new one")
     a.add_argument("--scale", type=float)
     a.add_argument("--margin", type=float)
+    a.add_argument("--island", action="store_true", help="ios only: the time where it stands beside a Dynamic Island")
     sub.add_parser("presets")
     a = p.parse_args()
     if a.cmd == "init":
