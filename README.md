@@ -7,6 +7,8 @@ size. It is also a Claude Code skill, so you can ask for "store screenshots" in 
 |---|---|---|
 | ![Dots: light grey with a dot grid](docs/dots.png) | ![Paper: ruled notebook paper](docs/paper.png) | ![Rings: warm cream with sound rings](docs/rings.png) |
 
+A fourth theme, `washi`, is for games: a bright colour per slide, stars and paper confetti, and a mascot if you have one.
+
 These are starting points, not a limit: see [your own look](#your-own-look).
 
 ## Install with Claude

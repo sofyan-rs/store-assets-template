@@ -1,6 +1,6 @@
 """store-assets: store screenshots from app captures.
 
-    store-assets init <folder> [--theme dots|paper|rings]     a starting config and an empty captures folder
+    store-assets init <folder> [--theme dots|paper|rings|washi]     a starting config and an empty captures folder
     store-assets build [-c store-assets.json] [target ...] [--only slide]
     store-assets measure <capture.png> <x> <y>          a card's box and corner radius, from a point on its plain fill
     store-assets check [-c store-assets.json]           sizes and words, without rendering
@@ -141,7 +141,7 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("init")
     a.add_argument("folder")
-    a.add_argument("--theme", default="dots", choices=("dots", "paper", "rings"))
+    a.add_argument("--theme", default="dots", choices=("dots", "paper", "rings", "washi"))
     a = sub.add_parser("build")
     a.add_argument("targets", nargs="*")
     a.add_argument("-c", "--config", default="store-assets.json")

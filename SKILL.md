@@ -1,7 +1,7 @@
 ---
 name: store-assets
 description: Make or update app store screenshots (Google Play, App Store iPhone, iPhone Duo, iPad, Android tablet) and the Play feature graphic from app captures, in a light, clean style with short headlines, device frames and a lifted card. Use when the user asks for store screenshots, store graphics, a feature graphic, "ss store", "ss playstore", "ss app store", "gambar store", "aset store", wants their store pictures redone, or wants captures of an app for a store listing.
-argument-hint: "[app folder] [dots|paper|rings]"
+argument-hint: "[app folder] [dots|paper|rings|washi]"
 ---
 
 # Store assets
@@ -10,7 +10,7 @@ One config file per app (`store-assets.json`), one command, every store size. Th
 
 ```bash
 SA=~/.claude/skills/store-assets/store-assets   # PowerShell: $SA = "$HOME\.claude\skills\store-assets\store-assets.cmd", then & $SA …
-"$SA" init <app>/store-assets --theme dots     # or paper, rings
+"$SA" init <app>/store-assets --theme dots     # or paper, rings, washi
 "$SA" measure captures/phone/home.png 80 1700  # a card's box and radius, from a point on its plain fill
 "$SA" build -c <app>/store-assets/store-assets.json [target ...] [--only 02_name]
 "$SA" check -c <app>/store-assets/store-assets.json
@@ -40,8 +40,9 @@ Only the status bars of finished screenshots need a change? Use `"$SA" statusbar
 
 ## Choices
 
-- **Theme:** `dots` (light grey, dot grid, red second line), `paper` (ruled notebook, `#` in the margin, red cursor)
-  or `rings` (warm cream, sound rings, lamp glow, centred text; for calm apps).
+- **Theme:** `dots` (light grey, dot grid, red second line), `paper` (ruled notebook, `#` in the margin, red cursor),
+  `rings` (warm cream, sound rings, lamp glow, centred text; for calm apps)
+  or `washi` (a bright colour per slide, stars and paper confetti, a mascot through `art`; for games).
   Sister apps should look related, not the same: give each its own theme or accent.
 - **Accent:** one colour, the app's own.
 - **A new look:** add an entry to `THEMES` in `engine/style.py` rather than a copy of the generator.

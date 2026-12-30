@@ -5,7 +5,7 @@ Paths are relative to the config file. `examples/` has two complete ones.
 | Field | What |
 |---|---|
 | `brand`, `icon` | Name and square icon, shown on slides with `"brand": true` |
-| `theme` | `dots`, `paper` or `rings` |
+| `theme` | `dots`, `paper`, `rings` or `washi` |
 | `accent` | The one signal colour |
 | `fonts` | Optional: `text`, `display`, `mono` as `.ttf` paths. Default: Geist, Doto, Geist Mono |
 | `stamp` | Text of the round sticker, for slides that place one |
@@ -48,9 +48,11 @@ same data, and keep `box` as its place on the tablet.
 | `capture`, `capture2` | Capture names without `.png` |
 | `layout` | `center`, `tilt-left`, `tilt-right`, `pair` (two devices), `split` (one device, cut between `capture` and `capture2`), `none` |
 | | `across-start` then `across-end`: one tilted device over the join of two pictures. Both name it in `across` (and `across_card`); keep them next to each other |
-| `card` | A card name, or `{"card": …, "scale": 1.27, "width": …, "dx": 0, "dy": 0, "rot": -3}` |
+| `card` | A card name, or `{"card": …, "scale": 1.27, "width": …, "dx": 0, "dy": 0, "rot": -3}`; `"hide": true` empties its place on the device, when parts of it would show beside the card |
 | `brand` | Icon and name above the headline; first slide only, or every landscape one |
 | `stamp` | Centre of the sticker as parts of the page: `[0.87, 0.9]` |
+| `ground` | `washi` only: the slide's own two colours, top and bottom. Keep the top dark enough for white text (4:1) |
+| `art` | A transparent picture in front of everything, such as a mascot: `{"file": …, "at": [0.2, 0.9], "width": 0.36, "rot": 0, "flip": false}`; `at` is its centre, `width` a part of the page's width (of its height when landscape) |
 | `only`, `skip` | Targets that get, or do not get, the slide. A feature graphic takes only slides with `only` |
 | `targets` | Per target: any of these fields again, to replace them |
 

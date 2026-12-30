@@ -5,7 +5,7 @@ from PIL import Image
 
 from config import fail
 from images import clean
-from style import BASE, FIT_JS, INDENT, THEMES
+from style import BASE, FIT_JS, INDENT, THEMES, confetti
 
 
 class Sheet:
@@ -50,7 +50,7 @@ class Sheet:
 
     # -- pieces
 
-    def device(self, name, x, y, w, rot=0, z=1, over=None):
+    def device(self, name, x, y, w, rot=0, z=1, over=None, hide=None):
         """Returns (html, geometry); geometry lets a card find its own place on the screen."""
         t = self.t
         file, (cw, ch) = self.capture(name)
@@ -72,6 +72,11 @@ class Sheet:
             cam = f'<i class="cam" style="top:{bez + .052 * cw * s:.1f}px;width:{d:.1f}px;height:{d:.1f}px;border-radius:50%"></i>'
         hinge = (f'<i class="hinge" style="left:{-unit * .024:.0f}px;width:{unit * .03:.0f}px"></i>' if t.get("hinge") else "")
         top = f'<img class="over" src="{self.capture(over)[0].as_uri()}">' if over else ""
+        if hide:  # the lifted card's own place, painted over in the card's colour
+            shot, (x0, y0, x1, y1), _size, _r = self.card(hide)
+            r, g, b = Image.open(shot).convert("RGB").getpixel((8, (y1 - y0) // 2))
+            top += (f'<i style="position:absolute;left:{x0 * s:.1f}px;top:{y0 * s:.1f}px;width:{(x1 - x0) * s:.1f}px;'
+                    f'height:{(y1 - y0) * s:.1f}px;background:rgb({r},{g},{b})"></i>')
         html = (f'<div class="dev" style="left:{x:.0f}px;top:{y:.0f}px;width:{w:.0f}px;border-radius:{radius(rim + bez)};--rim:{rim}px;'
                 f'--bez:{bez}px;transform:rotate({rot}deg);z-index:{z}">{hinge}<div class="bez" style="border-radius:{radius(bez)}">'
                 f'<div class="scr" style="border-radius:{radius(0)}"><img src="{file.as_uri()}">{top}</div>{cam}</div></div>')
@@ -132,7 +137,8 @@ class Sheet:
                 html += self.device(b, page * .43, top + page * .09, w * .77, 5, 2)[0]
         else:
             rot = {"tilt-left": -5, "tilt-right": 4}.get(layout, 0)
-            html, g = self.device(s["capture"], x, top, w, rot, 1, s["capture2"] if layout == "split" else None)
+            html, g = self.device(s["capture"], x, top, w, rot, 1, s["capture2"] if layout == "split" else None,
+                                  card["card"] if isinstance(card, dict) and card.get("hide") else None)
         if card:
             html += self.lifted(g, card)
         return html, not t["landscape"]
@@ -142,7 +148,7 @@ class Sheet:
         w, h = t["unit"], t["page_h"]
         scale = w / 1080 if not t["landscape"] else h / 1100
         left = t["margin"] + INDENT[c.theme] * t["h1"] * (0 if t["landscape"] and t["max"] == 1 and c.theme != "paper" else 1)
-        text_w = t.get("text_w", w - left - t["margin"] * (1 if c.theme == "rings" else .75))
+        text_w = t.get("text_w", w - left - t["margin"] * (1 if c.theme in ("rings", "washi") else .75))
         brand = f'<div class="brand"><img src="{c.icon.as_uri()}">{c.brand}</div>' if s.get("brand") else ""
         head = t["head"] - (t["h1"] * .15 if brand and not t["landscape"] else 0)
         eyebrow = f'<div class="eyebrow">{s["eyebrow"]}</div>' if s.get("eyebrow") else ""
@@ -154,9 +160,21 @@ class Sheet:
             sx, sy = s["stamp"]
             stamp = (f'<div class="stamp" style="left:{sx * w - d / 2:.0f}px;top:{sy * h - d / 2:.0f}px;width:{d:.0f}px;height:{d:.0f}px;'
                      f'font:900 {d * .17:.0f}px/1.05 Display">{c.stamp}</div>')
+        art = ""
+        if s.get("art"):
+            a = s["art"]
+            d = a.get("width", .36) * (w if not t["landscape"] else h)
+            ax, ay = a["at"]
+            art = (f'<img src="{c.file(a["file"]).as_uri()}" style="position:absolute;z-index:7;left:{ax * w - d / 2:.0f}px;top:{ay * h - d / 2:.0f}px;'
+                   f'width:{d:.0f}px;transform:rotate({a.get("rot", 0)}deg) scaleX({-1 if a.get("flip") else 1})">')
+        back = ""
+        if c.theme == "washi":
+            clear = (left - 20, 0, w - left + 20, t["top"] - 60) if not t["landscape"] else (left - 40, t["head"] - 40, left + text_w + 40, h * .8)
+            back = confetti(s["name"], w, h, clear, scale)
+        ground = s.get("ground", [c.accent, c.accent])
         css = BASE % ({k: v.as_uri() for k, v in c.fonts.items()} | {"accent": c.accent}) + THEMES[c.theme]
-        root = f"--w:{w}px;--h:{h}px;--s:{scale:.3f};--h1:{t['h1']}px;--sub:{t['sub']}px;--left:{left:.0f}px"
-        return (f'<!doctype html><html><head><meta charset="utf-8"><style>{css}:root{{{root}}}</style></head><body class="{"wide" if t["landscape"] else ""}"><div class="back"></div>'
+        root = f"--w:{w}px;--h:{h}px;--s:{scale:.3f};--h1:{t['h1']}px;--sub:{t['sub']}px;--left:{left:.0f}px;--g1:{ground[0]};--g2:{ground[1]}"
+        return (f'<!doctype html><html><head><meta charset="utf-8"><style>{css}:root{{{root}}}</style></head><body class="{"wide" if t["landscape"] else ""}"><div class="back">{back}</div>'
                 f'<div class="head" style="left:{left:.0f}px;top:{head:.0f}px;width:{text_w:.0f}px">{brand}{eyebrow}'
                 f'<h1><span>{s["title"]}</span><span class="two">{s["accent"]}</span></h1>{sub}</div>'
-                f'<div class="stage" data-top="{t["top"] if may_move else 0}">{stage}{stamp}</div>{FIT_JS}</body></html>')
+                f'<div class="stage" data-top="{t["top"] if may_move else 0}">{stage}{stamp}</div>{art}{FIT_JS}</body></html>')

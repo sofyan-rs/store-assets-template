@@ -1,9 +1,12 @@
-"""The looks. All: light ground, dark device, one short headline in two lines, one accent colour.
+"""The looks. All but washi: light ground, dark device, one short headline in two lines, one accent colour.
 
 dots   light grey with a dot grid; the second line of the headline is in the accent colour.
 paper  ruled notebook paper with a margin line; a "#" in the margin, the second line in ink, ending in a cursor.
 rings  warm cream with sound rings and a lamp glow behind the device; centred text, a scalloped sticker.
+washi  a bright colour of its own for every slide ("ground"), white text, faint stars and paper confetti; for games.
 """
+import math
+import random
 from urllib.parse import quote
 
 BASE = """
@@ -88,10 +91,48 @@ h1 .two{color:var(--accent);font-size:calc(var(--h1) * .78);line-height:1.05;mar
 .sub{text-wrap:balance;letter-spacing:.012em}
 .stamp{border-radius:0;-webkit-mask:SCALLOP center/contain no-repeat}
 """.replace("SCALLOP", SCALLOP_MASK),
+    "washi": """
+body{--ink:#fff;--muted:rgba(255,255,255,.94);background:linear-gradient(180deg,var(--g1) 24%,var(--g2))}
+.wide{background:linear-gradient(115deg,var(--g1) 38%,var(--g2))}
+.back svg{position:absolute;inset:0;width:100%;height:100%}
+body:not(.wide) .head{text-align:center}
+body:not(.wide) :is(.brand,.eyebrow){justify-content:center}
+body:not(.wide) h1 span{margin-inline:auto}
+.brand{font-weight:700;text-transform:none;letter-spacing:0;font-size:calc(var(--h1) * .42)}
+.eyebrow{font-weight:700;letter-spacing:.14em}
+h1{font-family:Display;letter-spacing:-.015em;line-height:1.08}
+h1 .two{color:#FFE58A;font-size:1em;font-weight:700;line-height:1.08;text-transform:none;letter-spacing:-.015em;margin-top:0}
+.sub{font-weight:500;text-wrap:balance;margin-top:.95em}
+.stamp{background:#fff;color:var(--g1);font-family:Text!important;text-transform:none;box-shadow:0 14px 34px rgba(20,10,30,.28)}
+""",
 }
 
+CONFETTI = ("#FFFFFF", "#FFE7A3", "#FFC7D6", "#C9F0DE", "#CFE0FF", "#E8DAFF", "#FFD2B8")
+
+
+def confetti(seed, w, h, clear, scale):
+    """The washi ground's stars and paper scraps, as an SVG. The same seed gives the same picture.
+
+    `clear` is the box of the text (x0, y0, x1, y1): no scrap lands in it."""
+    rng = random.Random(seed)
+
+    def star(x, y, r, turn):
+        return " ".join(f"{x + q * math.sin(turn + i * math.pi / 5):.1f},{y - q * math.cos(turn + i * math.pi / 5):.1f}"
+                        for i in range(10) for q in (r if i % 2 == 0 else r * .48,))
+    parts = [f'<polygon points="{star(rng.uniform(0, w), rng.uniform(0, h), rng.uniform(.1, .22) * min(w, h), rng.uniform(0, 1.2))}" '
+             'fill="#fff" opacity=".1"/>' for _ in range(6)]
+    for _ in range(110):
+        x, y, r = rng.uniform(0, w), rng.uniform(0, h), rng.uniform(11, 25) * scale
+        colour, solid, turn, is_star, flat = rng.choice(CONFETTI), rng.uniform(.65, .95), rng.uniform(0, 180), rng.random() < .35, rng.uniform(.45, .8)
+        if clear[0] - r < x < clear[2] + r and clear[1] - r < y < clear[3] + r:
+            continue
+        shape = (f'<polygon points="{star(x, y, r, math.radians(turn))}"' if is_star else
+                 f'<rect x="{x - r:.1f}" y="{y - r * flat:.1f}" width="{2 * r:.1f}" height="{2 * r * flat:.1f}" transform="rotate({turn:.0f} {x:.1f} {y:.1f})"')
+        parts.append(f'{shape} fill="{colour}" opacity="{solid:.2f}"/>')
+    return f'<svg viewBox="0 0 {w} {h}">{"".join(parts)}</svg>'
+
 # How far the paper look moves the text to the right, in headline sizes, so "#" and the margin line fit beside it.
-INDENT = {"dots": 0, "paper": .75, "rings": 0}
+INDENT = {"dots": 0, "paper": .75, "rings": 0, "washi": 0}
 
 # Shrinks a line that is too wide, then moves the device down if the text runs into it.
 FIT_JS = """<script>
