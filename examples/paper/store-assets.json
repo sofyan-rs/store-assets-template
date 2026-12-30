@@ -1,0 +1,65 @@
+{
+  "brand": "Dotnote",
+  "icon": "icon.png",
+  "theme": "paper",
+  "accent": "#E5211C",
+  "stamp": "Open<br>source",
+  "targets": {
+    "play": {
+      "preset": "play-phone", "captures": "captures/phone", "camera": "",
+      "status_bar": { "mode": "ios", "height": 57, "lift": 62, "cy": 66, "margin": 84 }
+    },
+    "tablet": {
+      "preset": "play-tablet", "captures": "captures/tablet",
+      "status_bar": { "mode": "ios", "height": 42, "cy": 23, "scale": 0.5, "margin": 44 }
+    },
+    "feature": {
+      "preset": "feature-graphic", "captures": "captures/phone", "camera": "",
+      "status_bar": { "mode": "ios", "height": 57, "lift": 62, "cy": 66, "margin": 84 }
+    }
+  },
+  "cards": {
+    "captures/phone": {
+      "note": { "capture": "files", "box": [42, 1017, 524, 1502], "radius": 48 },
+      "query": { "capture": "search", "box": [42, 212, 1038, 359], "radius": 73 }
+    }
+  },
+  "slides": [
+    {
+      "name": "01_files", "brand": true, "capture": "files", "stamp": [0.87, 0.9],
+      "card": { "card": "note", "dx": -160, "rot": -5 },
+      "eyebrow": "Markdown notes", "title": "Your notes", "accent": "Your folder",
+      "sub": "Plain .md files in a folder you pick. No account, no lock-in.",
+      "targets": { "tablet": { "card": null, "stamp": [0.28, 0.86] } }
+    },
+    {
+      "name": "02_live", "layout": "tilt-right", "capture": "live", "skip": ["tablet"],
+      "eyebrow": "Live editor", "title": "Write in", "accent": "Markdown",
+      "sub": "The syntax hides as you type and comes back on the line you edit."
+    },
+    {
+      "name": "03_search", "layout": "tilt-left", "capture": "search", "card": { "card": "query", "rot": 2 }, "skip": ["tablet"],
+      "eyebrow": "Search", "title": "Find any", "accent": "Note fast",
+      "sub": "By name or by the text inside. Not there yet? Create it."
+    },
+    {
+      "name": "04_layouts", "layout": "pair", "capture": "files", "capture2": "list", "skip": ["tablet"],
+      "eyebrow": "Two layouts", "title": "Cards", "accent": "Or tree",
+      "sub": "Folders with previews, or the whole vault as a tree."
+    },
+    {
+      "name": "05_split", "capture": "split", "only": ["tablet"],  "brand": true,
+      "eyebrow": "Split view", "title": "Side by", "accent": "Side",
+      "sub": "Write on the left, see the result on the right."
+    },
+    {
+      "name": "06_light", "layout": "split", "capture": "files", "capture2": "files_light",
+      "eyebrow": "Your way", "title": "Dark", "accent": "Or light", "sub": "Easy on the eyes, day and night.",
+      "targets": { "tablet": { "brand": true, "capture2": "light" } }
+    },
+    {
+      "name": "feature_graphic", "only": ["feature"], "brand": true, "layout": "pair", "capture": "files", "capture2": "live",
+      "title": "Your notes", "accent": "Your folder", "sub": "Plain markdown files you own."
+    }
+  ]
+}

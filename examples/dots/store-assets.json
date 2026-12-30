@@ -1,0 +1,69 @@
+{
+  "brand": "Dotcash",
+  "icon": "icon.png",
+  "theme": "dots",
+  "accent": "#E5211C",
+  "targets": {
+    "play": {
+      "preset": "play-phone", "captures": "captures/iphone",
+      "status_bar": { "mode": "clock", "box": [130, 55, 320, 140], "at": [222, 97], "size": 52 }
+    },
+    "iphone": {
+      "preset": "iphone-6.9", "captures": "captures/iphone",
+      "status_bar": { "mode": "clock", "box": [130, 55, 320, 140], "at": [222, 97], "size": 52 }
+    },
+    "ipad": {
+      "preset": "ipad-13", "captures": "captures/ipad", "cards": "ipad",
+      "status_bar": { "mode": "clock", "box": [40, 8, 460, 52], "at": [50, 32], "size": 25, "anchor": "lm", "text": "9:41   Wed Dec 30" }
+    },
+    "feature": {
+      "preset": "feature-graphic", "captures": "captures/iphone",
+      "status_bar": { "mode": "clock", "box": [130, 55, 320, 140], "at": [222, 97], "size": 52 }
+    }
+  },
+  "cards": {
+    "captures/iphone": {
+      "spending": { "capture": "home", "box": [48, 1560, 1158, 2017], "radius": 48 },
+      "draft": { "capture": "review", "box": [48, 609, 1158, 1212], "radius": 48 },
+      "groceries": { "capture": "budgets", "box": [48, 1255, 1158, 1593], "radius": 48 }
+    },
+    "ipad": {
+      "spending": { "capture": "home", "box": [208, 974, 2032, 1291], "radius": 32 },
+      "draft": { "capture": "review", "box": [32, 340, 2032, 719], "radius": 48,
+        "from": "captures/iphone/review.png", "from_box": [48, 609, 1158, 1212] },
+      "groceries": { "capture": "budgets", "box": [208, 771, 2032, 1003], "radius": 48,
+        "from": "captures/iphone/budgets.png", "from_box": [48, 1255, 1158, 1593] }
+    }
+  },
+  "slides": [
+    {
+      "name": "01_every_dollar", "brand": true, "layout": "across-start", "capture": "home", "across": "home",
+      "across_card": { "card": "spending" },
+      "eyebrow": "Budget & expense tracker", "title": "Every dollar", "accent": "Accounted",
+      "sub": "Balance, spending and budget on one screen."
+    },
+    {
+      "name": "02_private", "layout": "across-end", "capture": "lock", "across": "home",
+      "across_card": { "card": "spending" },
+      "eyebrow": "Private by design", "title": "No account", "accent": "No ads",
+      "sub": "Your data stays encrypted on your phone.",
+      "targets": { "ipad": { "sub": "Your data stays encrypted on your iPad." } }
+    },
+    {
+      "name": "03_drafts", "capture": "review", "card": "draft",
+      "eyebrow": "Auto-add", "title": "Alerts become", "accent": "Drafts",
+      "sub": "Payment alerts wait as drafts. You approve each one.",
+      "targets": { "ipad": { "card": { "card": "draft", "width": 660, "dy": 130 } } }
+    },
+    {
+      "name": "04_budgets", "layout": "tilt-left", "capture": "budgets", "card": { "card": "groceries", "rot": 2 },
+      "eyebrow": "Budgets", "title": "Budgets that", "accent": "Warn early",
+      "sub": "Dot meters fill as you spend and turn red before you go over.",
+      "targets": { "ipad": { "card": { "card": "groceries", "rot": 2, "width": 660, "dy": 130 } } }
+    },
+    {
+      "name": "feature_graphic", "only": ["feature"], "brand": true, "layout": "pair", "capture": "home", "capture2": "budgets",
+      "title": "Every dollar", "accent": "Accounted", "sub": "Private, offline, no ads."
+    }
+  ]
+}

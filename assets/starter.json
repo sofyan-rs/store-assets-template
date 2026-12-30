@@ -1,0 +1,22 @@
+{
+  "brand": "Your app",
+  "icon": "icon.png",
+  "theme": "dots",
+  "accent": "#E5211C",
+  "targets": {
+    "play": { "preset": "play-phone", "captures": "captures/phone" },
+    "iphone": { "preset": "iphone-6.9", "captures": "captures/phone" }
+  },
+  "cards": {
+    "captures/phone": {
+      "main": { "capture": "home", "box": [40, 1300, 1040, 1700], "radius": 40 }
+    }
+  },
+  "slides": [
+    {
+      "name": "01_home", "brand": true, "capture": "home",
+      "eyebrow": "What it is", "title": "One clear", "accent": "Promise",
+      "sub": "One sentence that says what the app does for its user."
+    }
+  ]
+}

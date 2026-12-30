@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Runs the generator. The first run makes a small Python environment with Pillow in ~/.cache/store-assets.
+set -e
+HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+VENV="${XDG_CACHE_HOME:-$HOME/.cache}/store-assets/venv"
+if [ ! -x "$VENV/bin/python" ] || ! "$VENV/bin/python" -c "import PIL" 2>/dev/null; then
+  echo "First run: installing Pillow into $VENV" >&2
+  python3 -m venv "$VENV"
+  "$VENV/bin/pip" install -q pillow
+fi
+exec "$VENV/bin/python" "$HERE/engine/cli.py" "$@"
