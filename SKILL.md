@@ -34,6 +34,8 @@ Read when you need it: `references/config.md` (every field), `references/design.
 6. Run `check`, copy the pictures to where the app keeps them (for example `fastlane/`), update its docs, and say what
    you did not check.
 
+Only the status bars of finished screenshots need a change? Use `"$SA" statusbar` as in `status-bar/SKILL.md`.
+
 ## Choices
 
 - **Theme:** `dots` (light grey, dot grid, red second line) or `paper` (ruled notebook, `#` in the margin, red cursor).

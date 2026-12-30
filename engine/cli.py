@@ -4,12 +4,15 @@
     store-assets build [-c store-assets.json] [target ...] [--only slide]
     store-assets measure <capture.png> <x> <y>          a card's box and corner radius, from a point on its plain fill
     store-assets check [-c store-assets.json]           sizes and words, without rendering
+    store-assets statusbar <file or folder ...> [--out folder | --in-place] [--style ios|ipad|android|none]
+                                                         a clean status bar on any screenshots
     store-assets presets                                 the store slots and their sizes
 """
 import argparse
 import json
 import shutil
 import sys
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -20,6 +23,7 @@ from config import HOME, Config, fail  # noqa: E402
 from draw import Sheet  # noqa: E402
 from images import measure  # noqa: E402
 from presets import PRESETS  # noqa: E402
+import statusbar as bars  # noqa: E402
 from render import contact_sheet, find_browser, render  # noqa: E402
 
 
@@ -107,6 +111,31 @@ def init(folder, theme):
     print(f"made {dest}\nNext: put captures in {folder / 'captures/phone'}, your icon at {folder / 'icon.png'}, then: store-assets build -c {dest}")
 
 
+def statusbar(a):
+    files = []
+    for p in map(Path, a.files):
+        files += sorted(f for f in p.iterdir() if f.suffix.lower() == ".png") if p.is_dir() else [p]
+    missing = [str(f) for f in files if not f.is_file()]
+    if missing or not files:
+        fail(f"no such file: {', '.join(missing)}" if missing else "no .png files there")
+    out = None if a.in_place else Path(a.out)
+    keep = Path(tempfile.mkdtemp(prefix="statusbar-before-"))
+    low = {} if a.height else bars.lowest(files)
+    pairs = []
+    for f in files:
+        before = keep / f"{len(pairs):03}_{f.name}"
+        shutil.copy(f, before)
+        dest = f if a.in_place else out / f.name
+        print(bars.replace(before if a.in_place else f, dest, a.style, a.time, a.date, a.height, a.lift, a.scale, a.margin,
+                           low.get(bars.Image.open(before).size)).replace(before.name, f.name))
+        pairs.append((before, dest))
+    sheet = keep / "compare.png"
+    bars.compare(pairs, sheet)
+    print(f"before and after: {sheet}")
+    if a.in_place:
+        print(f"originals: {keep}")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -123,6 +152,18 @@ def main():
     a.add_argument("capture")
     a.add_argument("x", type=int)
     a.add_argument("y", type=int)
+    a = sub.add_parser("statusbar")
+    a.add_argument("files", nargs="+")
+    where = a.add_mutually_exclusive_group()
+    where.add_argument("--out", default="statusbar-out")
+    where.add_argument("--in-place", action="store_true")
+    a.add_argument("--style", choices=bars.STYLES, help="default: ios for phones, ipad for tablets")
+    a.add_argument("--time", default="9:41")
+    a.add_argument("--date", default="", help='ipad only, such as "Wed Dec 30"')
+    a.add_argument("--height", type=int, help="height of the present bar in pixels; found by itself when left out")
+    a.add_argument("--lift", type=int, default=0, help="rows to add at the top, when the bar is too low for the new one")
+    a.add_argument("--scale", type=float)
+    a.add_argument("--margin", type=float)
     sub.add_parser("presets")
     a = p.parse_args()
     if a.cmd == "init":
@@ -131,6 +172,8 @@ def main():
         build(Config(a.config), a.targets, a.only)
     elif a.cmd == "check":
         sys.exit(1 if check(Config(a.config)) else 0)
+    elif a.cmd == "statusbar":
+        statusbar(a)
     elif a.cmd == "measure":
         box, radius = measure(a.capture, a.x, a.y)
         print(json.dumps({"box": list(box), "radius": radius}))
